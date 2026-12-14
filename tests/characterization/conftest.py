@@ -32,7 +32,8 @@ def provider_normal():
 
 @pytest.fixture(scope="session")
 def client():
-    # Timeout generoso: a sugestão (F2) e o relatório de um dia (F3) são síncronos.
+    # timeout generoso: a sugestão (F2) em streaming leva ~16 s até o fim; o relatório
+    # de 1 dia (F3) roda assíncrono e é consultado por polling. Ainda abaixo da borda.
     with httpx.Client(base_url=BASE_URL, timeout=60.0) as c:
         yield c
 

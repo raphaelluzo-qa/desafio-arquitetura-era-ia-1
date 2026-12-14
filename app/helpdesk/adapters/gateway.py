@@ -10,6 +10,8 @@ a porta (`LLMPort`) e a biblioteca `openai`; não depende de nenhuma feature nem
 configuração — tudo o que precisa chega pelo construtor (injeção de dependência).
 """
 
+from typing import Iterator
+
 from openai import OpenAI
 
 from ..ports import LLMPort
@@ -45,3 +47,22 @@ class GatewayLLM(LLMPort):
         )
         return response.choices[0].message.content
 
+    def stream(self, capability: str, content: str) -> Iterator[str]:
+        # stream=True: o SDK devolve um iterador de chunks. Cada chunk traz um pedaço
+        # do texto em `delta.content`. Os bytes começam a fluir no TTFT do provider,
+        # bem antes de a geração terminar — é isso que permite o primeiro trecho cedo.
+        # Uma falha no meio do stream (modo midstream_error do provider) levanta uma
+        # exceção durante a iteração, que o chamador traduz no evento `error`.
+        completion = self._client.chat.completions.create(
+            model=capability,
+            max_tokens=self._max_output_tokens,
+            messages=self._messages(capability, content),
+            timeout=self._default_timeout,
+            stream=True,
+        )
+        for chunk in completion:
+            if not chunk.choices:
+                continue
+            piece = chunk.choices[0].delta.content
+            if piece:
+                yield piece
