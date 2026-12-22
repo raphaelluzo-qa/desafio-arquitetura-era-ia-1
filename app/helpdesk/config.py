@@ -27,6 +27,10 @@ MAX_OUTPUT_TOKENS = 2000
 # primário travado e cai no fallback), garante resposta — sucesso ou erro — em até 15s.
 SYNC_TIMEOUT = 15.0
 
+# A geração completa da sugestão dura cerca de 16 s. No streaming ela envia bytes
+# continuamente, mas o consumidor precisa de um teto que cubra o fluxo até o fim.
+STREAM_TIMEOUT = 25.0
+
 # Sugestão de intervalo (segundos) que o cliente deve esperar antes de consultar o
 # status de um relatório assíncrono (header Retry-After na resposta 202 da F3).
 REPORT_RETRY_AFTER = 5

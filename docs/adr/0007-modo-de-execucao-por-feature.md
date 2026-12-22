@@ -48,8 +48,11 @@ cai direto no fallback — garante resposta em ≤15 s mesmo com o primário tra
 Streaming (SSE) é o modo certo: o primeiro trecho cedo mata a dor da "tela congelada", e
 como os bytes fluem continuamente a borda nunca atinge os 30 s sem dados (sem `504`). O
 cabeçalho `X-Accel-Buffering: no` desliga o buffer do nginx só para esta resposta (não
-podemos editar `edge/`). Falha no meio (`midstream_error`) chega como evento `error` no
-stream — o `200` já foi enviado, então não há como trocar o status nem cair em fallback.
+podemos editar `edge/`). O SDK da aplicação usa `STREAM_TIMEOUT=25s` e os dois destinos
+`suggest` usam 25 s no gateway; ambos cobrem a geração normal completa (~16 s) sem
+reaplicar o teto de 15 s das features síncronas. Falha no meio (`midstream_error`) chega
+como evento `error` no stream — o `200` já foi enviado, então não há como trocar o status
+nem cair em fallback.
 
 ### F3 — Relatório de temas (`POST /reports/topics`): ASSÍNCRONO
 

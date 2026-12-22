@@ -59,7 +59,12 @@ def suggest_reply(ticket: TicketInput):
     # SÓ para esta resposta (não podemos editar edge/nginx.conf): sem isso o proxy
     # seguraria os chunks e o primeiro trecho não chegaria cedo.
     return StreamingResponse(
-        suggestion.suggest_stream(llm, config.SUGGEST, ticket),
+        suggestion.suggest_stream(
+            llm,
+            config.SUGGEST,
+            ticket,
+            timeout=config.STREAM_TIMEOUT,
+        ),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
@@ -72,10 +77,9 @@ def extract_order_data(ticket: TicketInput) -> OrderData:
 
 
 # --------------------------------------------------------------- F3: assíncrono
-async def _run_report(job_id: str, period: PeriodInput) -> None:
+async def _run_report(job_id: str, period: PeriodInput, total: int) -> None:
     """Executa o relatório em segundo plano e atualiza o job conforme avança."""
     try:
-        total = await asyncio.to_thread(report.count_period_tickets, period)
         jobs.set_running(job_id, total)
         result = await asyncio.to_thread(
             report.topics, llm, config.TOPICS, config.TICKETS_PER_CALL, period,
@@ -90,8 +94,9 @@ async def _run_report(job_id: str, period: PeriodInput) -> None:
 async def create_report(period: PeriodInput):
     # Validação de entrada é síncrona: pedido inválido recebe 422 na hora, não 202.
     report.validate_period(period)
-    job = jobs.create(period.start, period.end)
-    task = asyncio.create_task(_run_report(job.id, period))
+    total = await asyncio.to_thread(report.count_period_tickets, period)
+    job = jobs.create(period.start, period.end, total)
+    task = asyncio.create_task(_run_report(job.id, period, total))
     report_tasks.add(task)
     task.add_done_callback(report_tasks.discard)
     # Aceito; o cliente acompanha pela URL de status.

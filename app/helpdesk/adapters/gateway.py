@@ -47,7 +47,12 @@ class GatewayLLM(LLMPort):
         )
         return response.choices[0].message.content
 
-    def stream(self, capability: str, content: str) -> Iterator[str]:
+    def stream(
+        self,
+        capability: str,
+        content: str,
+        timeout: float | None = None,
+    ) -> Iterator[str]:
         # stream=True: o SDK devolve um iterador de chunks. Cada chunk traz um pedaço
         # do texto em `delta.content`. Os bytes começam a fluir no TTFT do provider,
         # bem antes de a geração terminar — é isso que permite o primeiro trecho cedo.
@@ -57,7 +62,7 @@ class GatewayLLM(LLMPort):
             model=capability,
             max_tokens=self._max_output_tokens,
             messages=self._messages(capability, content),
-            timeout=self._default_timeout,
+            timeout=self._default_timeout if timeout is None else timeout,
             stream=True,
         )
         for chunk in completion:

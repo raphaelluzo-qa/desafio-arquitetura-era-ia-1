@@ -21,9 +21,14 @@ from .ports import LLMPort
 from .schemas import TicketInput
 
 
-def suggest_stream(llm: LLMPort, capability: str, ticket: TicketInput) -> Iterator[str]:
+def suggest_stream(
+    llm: LLMPort,
+    capability: str,
+    ticket: TicketInput,
+    timeout: float | None = None,
+) -> Iterator[str]:
     try:
-        for piece in llm.stream(capability, ticket.text):
+        for piece in llm.stream(capability, ticket.text, timeout=timeout):
             yield f"data: {json.dumps({'chunk': piece}, ensure_ascii=False)}\n\n"
     except Exception:
         # O provider interrompeu no meio (ou o stream caiu). O 200 e vários chunks já

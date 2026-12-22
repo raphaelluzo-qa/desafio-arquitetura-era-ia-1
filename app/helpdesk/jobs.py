@@ -42,8 +42,13 @@ class JobStore:
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
 
-    def create(self, start: date, end: date) -> Job:
-        job = Job(id=uuid.uuid4().hex[:8], start=start, end=end)
+    def create(self, start: date, end: date, total: int) -> Job:
+        job = Job(
+            id=uuid.uuid4().hex[:8],
+            start=start,
+            end=end,
+            total=total,
+        )
         with self._lock:
             self._jobs[job.id] = job
         return job

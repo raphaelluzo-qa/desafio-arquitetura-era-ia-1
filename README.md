@@ -40,7 +40,8 @@ curl -s localhost:8000/health
 ```
 
 Não há passo manual de provisionamento: `gateway-setup` cria as virtual keys depois que
-o gateway fica saudável.
+o gateway fica saudável. A porta `4000` é publicada em `localhost` para os testes de
+governança abaixo; a aplicação usa o mesmo serviço internamente.
 
 Testes de caracterização, contra a borda oficial:
 
@@ -312,7 +313,7 @@ curl -s -o /tmp/budget-2 -w "segunda -> %{http_code}\n" \
 after=$(curl -s localhost:8090/admin/calls | python -c \
   'import json,sys; print(len(json.load(sys.stdin)))')
 echo "chamadas no provider: antes=$before depois=$after"
-# A segunda chamada é recusada (400 budget_exceeded; 429 em alguns caminhos de cache).
+# A segunda chamada é recusada com 400/budget_exceeded.
 # O contador cresce uma única vez.
 ```
 

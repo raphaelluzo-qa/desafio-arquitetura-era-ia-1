@@ -25,12 +25,17 @@ class LLMPort(Protocol):
         """
         ...
 
-    def stream(self, capability: str, content: str) -> Iterator[str]:
+    def stream(
+        self,
+        capability: str,
+        content: str,
+        timeout: float | None = None,
+    ) -> Iterator[str]:
         """Gera a resposta em pedaços (streaming), um trecho de texto por vez.
 
         Usada pela feature cujo contrato é consumível aos poucos (F2). A primeira
         parte do texto chega cedo; o restante segue chegando até terminar. Se o
         provider interromper no meio, a iteração levanta erro — o chamador converte
-        isso no evento `error` do stream.
+        isso no evento `error` do stream. `timeout` limita a duração total da leitura.
         """
         ...
