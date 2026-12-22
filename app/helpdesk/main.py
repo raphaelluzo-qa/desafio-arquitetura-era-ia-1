@@ -36,7 +36,12 @@ def classify_ticket(ticket: TicketInput) -> Classification:
 
 @app.post("/tickets/reply-suggestion")
 def suggest_reply(ticket: TicketInput) -> ReplySuggestion:
-    return suggestion.suggest(llm, config.SUGGEST, ticket)
+    return suggestion.suggest(
+        llm,
+        config.SUGGEST,
+        ticket,
+        timeout=config.SUGGEST_TIMEOUT,
+    )
 
 
 @app.post("/tickets/extraction")

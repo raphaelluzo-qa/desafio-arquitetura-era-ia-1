@@ -1,4 +1,4 @@
-# Gateway de IA (LiteLLM Proxy) — versão final (main)
+# Gateway de IA (LiteLLM Proxy) — v2-decoupled
 #
 # A aplicação conhece só CAPACIDADES LÓGICAS (classify, suggest, topics, extract).
 # Aqui cada capacidade é mapeada para um modelo físico primário e seus fallbacks
@@ -17,7 +17,7 @@
 #   - classify/extract (SÍNCRONOS): timeout curto (8s). Com o primário travado,
 #     o gateway não retenta timeout (retry_policy abaixo) e cai no fallback large
 #     do outro provider; 8s + ~2s do fallback cabem no teto de 15s do síncrono.
-#   - suggest (STREAMING): timeout 10s cobre a abertura do stream / primeiro token.
+#   - suggest (SÍNCRONO nesta tag): timeout 25s preserva a resposta completa da v1.
 #   - topics (ASSÍNCRONO): timeout 60s, folgado — roda em segundo plano, ninguém
 #     espera na conexão, e cada lote de 150 tickets pode gerar um JSON grande.
 
@@ -54,7 +54,7 @@ model_list:
       model: anthropic/claude-fake-large
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
-      timeout: 10
+      timeout: 25
       input_cost_per_token: 0.000003
       output_cost_per_token: 0.000015
   - model_name: suggest-fallback    # fallback técnico: gpt large (openai)
@@ -62,7 +62,7 @@ model_list:
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
-      timeout: 10
+      timeout: 25
       input_cost_per_token: 0.0000025
       output_cost_per_token: 0.00001
 

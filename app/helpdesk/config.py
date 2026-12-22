@@ -21,11 +21,15 @@ EXTRACT = "extract"
 
 MAX_OUTPUT_TOKENS = 2000
 
-# Timeout explícito das features SÍNCRONAS (F1 classify, F4 extract), em segundos.
+# Timeout explícito das features SÍNCRONAS, em segundos.
 # É o teto do lado da aplicação: mesmo que o gateway demore, a chamada não fica
 # pendurada além disso. Combinado com o timeout por modelo no gateway (que corta o
 # primário travado e cai no fallback), garante resposta — sucesso ou erro — em até 15s.
 SYNC_TIMEOUT = 15.0
+
+# A F2 preserva o contrato síncrono da v1 nesta tag. A geração normal dura cerca de
+# 16 s, então ela precisa de um teto próprio maior que o limite das features curtas.
+SUGGEST_TIMEOUT = 25.0
 
 # Sugestão de intervalo (segundos) que o cliente deve esperar antes de consultar o
 # status de um relatório assíncrono (header Retry-After na resposta 202 da F3).

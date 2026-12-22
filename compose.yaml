@@ -33,6 +33,8 @@ services:
     # virtual keys com budget/limite (ADR 0004/0006) funcionarem sem passo manual.
     image: ghcr.io/berriai/litellm-database:main-v1.55.8
     env_file: .env
+    ports:
+      - "4000:4000"
     environment:
       # Banco onde ficam virtual keys, gastos e limites. `DATABASE_URL` é a variável que o
       # entrypoint da imagem usa para rodar as migrações do Prisma no boot.
